@@ -306,27 +306,31 @@ with tabs[8]:
     else:
         hkey, akey = f"chat_{match_id}", f"agent_{match_id}"
         history = st.session_state.setdefault(hkey, [])
-        for role, content in history:
-            with st.chat_message(role):
-                st.markdown(content)
+        # Container das mensagens ANTES do chat_input: assim a barra fica sempre logo abaixo da última mensagem.
+        mensagens = st.container()
+        with mensagens:
+            for role, content in history:
+                with st.chat_message(role):
+                    st.markdown(content)
         pergunta = st.chat_input("Digite sua pergunta")
         if pergunta:
             from app.streamlit_app.agent import ask_agent, build_agent  # import tardio: pesado
 
-            with st.chat_message("user"):
-                st.markdown(pergunta)
-            with st.chat_message("assistant"):
-                with st.spinner("Pensando..."):
-                    try:
-                        if akey not in st.session_state:
-                            st.session_state[akey] = build_agent(events)
-                        resposta, passos = ask_agent(st.session_state[akey], pergunta, history)
-                    except Exception as exc:  # erro de rede/chave/limite do Groq
-                        resposta, passos = f"Erro ao consultar o agente: {exc}", []
-                st.markdown(resposta)
-                if passos:
-                    with st.expander("Ferramentas usadas pelo agente"):
-                        st.code("\n".join(passos))
+            with mensagens:
+                with st.chat_message("user"):
+                    st.markdown(pergunta)
+                with st.chat_message("assistant"):
+                    with st.spinner("Pensando..."):
+                        try:
+                            if akey not in st.session_state:
+                                st.session_state[akey] = build_agent(events)
+                            resposta, passos = ask_agent(st.session_state[akey], pergunta, history)
+                        except Exception as exc:  # erro de rede/chave/limite do Groq
+                            resposta, passos = f"Erro ao consultar o agente: {exc}", []
+                    st.markdown(resposta)
+                    if passos:
+                        with st.expander("Ferramentas usadas pelo agente"):
+                            st.code("\n".join(passos))
             history.append(("user", pergunta))
             history.append(("assistant", resposta))
 
