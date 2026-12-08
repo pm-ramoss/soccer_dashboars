@@ -108,7 +108,23 @@ def plot_player_bar(df: pd.DataFrame, x: str, y: str, title: str, top_n: int = 1
     """Gráfico de barras genérico (top N jogadores) usando seaborn."""
     data = df.head(top_n)
     fig, ax = plt.subplots(figsize=(8, 5))
-    sns.barplot(data=data, x=x, y=y, ax=ax, palette="viridis")
+    sns.barplot(data=data, x=x, y=y, hue=y, palette="viridis", legend=False, ax=ax)
     ax.set_title(title)
+    fig.tight_layout()
+    return fig
+
+
+def plot_compare_bars(compare_df: pd.DataFrame, metrics: list[str]):
+    """Barras agrupadas comparando dois jogadores (colunas: metrica, jogador A, jogador B)."""
+    name_a, name_b = compare_df.columns[1], compare_df.columns[2]
+    sub = compare_df[compare_df["metrica"].isin(metrics)]
+    long = sub.melt(id_vars="metrica", value_vars=[name_a, name_b],
+                    var_name="jogador", value_name="valor")
+    long["valor"] = pd.to_numeric(long["valor"])
+    fig, ax = plt.subplots(figsize=(9, 5))
+    sns.barplot(data=long, x="valor", y="metrica", hue="jogador", ax=ax)
+    ax.set_title(f"{name_a} x {name_b}")
+    ax.set_xlabel("")
+    ax.set_ylabel("")
     fig.tight_layout()
     return fig
