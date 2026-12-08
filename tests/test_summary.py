@@ -34,3 +34,18 @@ def test_generate_without_key_raises(monkeypatch):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     with pytest.raises(llm.LLMUnavailableError):
         llm.generate("s", "u")
+
+
+def test_pick_model_prefers_wanted_then_preferred():
+    assert llm.pick_model(["a", "b"], "b") == "b"
+    assert llm.pick_model(["openai/gpt-oss-120b", "x"], "llama-3.3-70b-versatile") == "openai/gpt-oss-120b"
+    assert llm.pick_model(["x", "y"], "z") == "x"
+    assert llm.pick_model([], "z") is None
+
+
+def test_get_model_name_falls_back_when_wanted_missing(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "k")
+    monkeypatch.setenv("GROQ_MODEL", "modelo-inexistente")
+    monkeypatch.setattr(llm, "_resolved", {})
+    monkeypatch.setattr(llm, "list_available_models", lambda: ["openai/gpt-oss-20b", "outro"])
+    assert llm.get_model_name() == "openai/gpt-oss-20b"

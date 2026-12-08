@@ -157,6 +157,7 @@ Use mensagens curtas e claras (`feat:`, `fix:`, `docs:`, `test:`) — o enunciad
 | `ModuleNotFoundError: app` ao rodar `uvicorn`/`pytest` | Você não está na **raiz** do projeto. Entre na pasta que contém `app/`. |
 | `503 GROQ_API_KEY não configurada` | `.env` ausente/sem chave, ou reinicie o `uvicorn`/`streamlit` depois de criar o `.env`. |
 | `pip install` falha com conflito de `langchain`/`langgraph` | Rode `pip install -r requirements.txt` num venv novo. Se persistir, me envie o erro completo. |
+| `404 model_not_found` do Groq | O modelo do `.env` não está liberado para a sua chave. O app agora escolhe sozinho um modelo disponível; para ver quais existem, abra `GET /health` (campo `modelo`) ou apague a linha `GROQ_MODEL` do `.env`. |
 | Erro `429`/*rate limit* do Groq | Limite do plano gratuito: aguarde um minuto ou troque `GROQ_MODEL` no `.env` (ex.: `llama-3.1-8b-instant`). |
 | Agente responde "erro ao consultar" | Veja a mensagem: normalmente chave inválida, limite ou modelo sem suporte a tools. |
 | Partida demora a carregar | Primeiro acesso baixa os eventos do GitHub do StatsBomb; depois fica em cache. |
